@@ -1,0 +1,26 @@
+- id: adam
+  name: Adam Dingman
+  role: Director of Engineering at Intentsify
+  location: Grand Rapids, Michigan
+  headline: I turn ambiguous problems into shipped systems.
+  summary: >-
+    I'm an engineering leader with 12+ years across cloud, data, IoT and
+    enterprise systems. I ramp up quickly on unfamiliar systems, build trust
+    with the people who depend on them, and use data, automation and AI to
+    improve how a business runs.
+  email: adam@adamdingman.net
+  linkedin: https://www.linkedin.com/in/adamdingman
+  skills:
+    - Technical leadership
+    - Stakeholder partnership
+    - Vendor and client relationships
+    - Mentorship and coaching
+    - AI strategy and implementation
+    - Systems integration
+    - Data architecture
+    - Cloud architecture
+  education:
+    degree: Bachelor of Business Administration in Finance
+    minor: Minor in Management Information Systems
+    school: Northwood University
+    dates: 2009 – 2013

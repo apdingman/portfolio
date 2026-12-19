@@ -1,0 +1,22 @@
+---
+interface Props {
+  href: string;
+  label: string;
+  value: string;
+}
+const { href, label, value } = Astro.props;
+---
+<a
+  href={href}
+  class="group flex items-center gap-3 rounded-2xl border border-rule p-4 transition-colors hover:border-accent hover:text-accent sm:gap-4 sm:p-5"
+>
+  <svg class="size-7 shrink-0" viewBox="0 0 24 24" aria-hidden="true"><slot /></svg>
+  <span class="min-w-0 flex-1">
+    <span class="block font-semibold">{label}</span>
+    <span class="block [overflow-wrap:anywhere]">{value}</span>
+  </span>
+  <svg
+    class="hidden size-5 shrink-0 sm:block transition-transform group-hover:translate-x-1 motion-reduce:transform-none"
+    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+  ><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+</a>

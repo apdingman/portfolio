@@ -1,0 +1,37 @@
+@import 'tailwindcss';
+
+@theme inline {
+  --color-page: var(--page);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-accent: var(--accent);
+  --font-sans: 'Avenir Next', Avenir, 'Segoe UI Variable Text', 'Segoe UI', Roboto, system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light dark;
+  --page: #f7f9fb;
+  --ink: #132033;
+  --muted: #526073;
+  --rule: #d3dbe4;
+  --accent: #1f4fc4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101823;
+    --ink: #e8edf4;
+    --muted: #a0aec0;
+    --rule: #2c394a;
+    --accent: #8fb2ff;
+  }
+}
+
+@layer base {
+  html { scroll-padding-top: 2rem; }
+  h1, h2, h3 { text-wrap: balance; }
+  p, li { text-wrap: pretty; }
+  a { text-underline-offset: 0.2em; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+}
