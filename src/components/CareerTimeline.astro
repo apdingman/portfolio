@@ -1,0 +1,184 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import intentsify from '../assets/logos/intentsify.svg';
+import salutary from '../assets/logos/salutary.png';
+import steelcase from '../assets/logos/steelcase.svg';
+import traeger from '../assets/logos/traeger.svg';
+import vervint from '../assets/logos/vervint.svg';
+
+interface Props {
+  /** Newest first, as on the page. */
+  roles: CollectionEntry<'experience'>[];
+}
+const { roles } = Astro.props;
+
+// Widths (in rem) are tuned by eye so the logos carry similar visual weight.
+const logos = {
+  intentsify: { name: 'Intentsify', image: intentsify, width: 9.5 },
+  salutary: { name: 'Salutary Data', image: salutary, width: 6 },
+  steelcase: { name: 'Steelcase', image: steelcase, width: 8 },
+  traeger: { name: 'Traeger Grills', image: traeger, width: 5.75 },
+  vervint: { name: 'Vervint', image: vervint, width: 6 },
+};
+const BAR_WIDTH = 59; // rem, at full page width
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const toMonths = (date: string) => {
+  const [month, year] = date.split(' ');
+  const index = MONTHS.indexOf(month);
+  if (index < 0) throw new Error(`Unknown month in "${date}"`);
+  return Number(year) * 12 + index;
+};
+const now = new Date();
+const thisMonth = now.getFullYear() * 12 + now.getMonth() + 1;
+
+// Oldest first. A role at a company that was acquired counts as two spans.
+const spans = [...roles].reverse().flatMap(({ id, data }) =>
+  data.previously
+    ? [
+        { id, logo: data.previously.logo, start: data.start },
+        { id, logo: data.logo, start: data.previously.until },
+      ]
+    : [{ id, logo: data.logo, start: data.start }],
+);
+
+// Each span runs until the next one starts, so the bar has no gaps.
+const timed = spans.map((span, i) => {
+  const end = i + 1 < spans.length ? spans[i + 1].start : undefined;
+  return { ...span, end, months: (end ? toMonths(end) : thisMonth) - toMonths(span.start) };
+});
+const totalMonths = timed.reduce((sum, span) => sum + span.months, 0);
+
+// Merge back-to-back spans at the same company into one stretch.
+const stints: (typeof timed)[] = [];
+for (const span of timed) {
+  const last = stints.at(-1);
+  if (last?.[0].logo === span.logo) last.push(span);
+  else stints.push([span]);
+}
+
+const stretches = stints.map((stint) => {
+  const latest = stint[stint.length - 1];
+  const months = stint.reduce((sum, span) => sum + span.months, 0);
+  const logo = logos[latest.logo];
+  return {
+    stint,
+    months,
+    logo,
+    href: `#${latest.id}`,
+    from: stint[0].start.slice(-4),
+    to: latest.end?.slice(-4) ?? 'now',
+    current: !latest.end,
+    // Too short to hold its logo above the bar, so the logo hangs below.
+    below: (months / totalMonths) * BAR_WIDTH < logo.width,
+  };
+});
+---
+<nav aria-label="Career timeline" class="pb-16 md:pb-20">
+  <ol class="timeline">
+    {stretches.map(({ stint, months, href, from, to, current, logo, below }) => (
+      <li style={`--months:${months}`}>
+        <a href={href} class:list={['stretch', { below, current }]}>
+          <span class="sr-only">{logo.name}, {from === to ? from : `${from} to ${to}`}</span>
+          <span
+            class="logo"
+            aria-hidden="true"
+            style={`--logo:url("${logo.image.src}");--logo-width:${logo.width}rem;aspect-ratio:${logo.image.width}/${logo.image.height}`}
+          />
+          <span class="bar" aria-hidden="true">
+            {stint.map((span) => <span style={`flex-grow:${span.months}`} />)}
+          </span>
+          <span class="years" aria-hidden="true">{from}{from !== to && <span class="to"> – {to}</span>}</span>
+        </a>
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  .timeline {
+    display: grid;
+    gap: 4px;
+  }
+
+  /* Phones: the bar runs down the left edge. */
+  .stretch {
+    display: grid;
+    grid-template: 'bar logo' auto 'bar years' 1fr / 0.625rem 1fr;
+    column-gap: 1.25rem;
+    row-gap: 0.5rem;
+    min-height: max(5.25rem, calc(var(--months) * 2.6px));
+    border-radius: 4px;
+  }
+  .logo {
+    grid-area: logo;
+    width: var(--logo-width);
+    max-width: 100%;
+    background: var(--ink);
+    mask: var(--logo) left center / contain no-repeat;
+    transition: background-color 150ms;
+    forced-color-adjust: none;
+  }
+  .bar {
+    grid-area: bar;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .bar > span {
+    flex-basis: 0;
+    border-radius: 2px;
+    background: var(--ink);
+    transition: background-color 150ms;
+  }
+  .years {
+    grid-area: years;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .current .bar > span,
+  .stretch:hover .logo,
+  .stretch:hover .bar > span {
+    background: var(--accent);
+  }
+
+  /* Wider screens: the bar runs left to right, to scale. */
+  @media (min-width: 48rem) {
+    .timeline {
+      display: flex;
+    }
+    li {
+      flex: var(--months) 0 0;
+      min-width: 0;
+    }
+    .stretch {
+      grid-template: 'logo' 2.5rem 'bar' 0.625rem 'years' auto 'under' 2.25rem / minmax(0, 1fr);
+      row-gap: 0.75rem;
+      min-height: 0;
+    }
+    .logo {
+      align-self: end;
+    }
+    .below .logo {
+      grid-area: under;
+      align-self: start;
+      max-width: none;
+    }
+    li:last-child .below .logo {
+      justify-self: end;
+    }
+    .bar {
+      flex-direction: row;
+    }
+    .to {
+      display: none;
+    }
+  }
+
+  /* Not enough room for a short stretch's year beside its neighbor's. */
+  @media (min-width: 48rem) and (max-width: 63.99rem) {
+    .below:not(.current) .years {
+      visibility: hidden;
+    }
+  }
+</style>

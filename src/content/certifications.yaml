@@ -1,0 +1,3 @@
+- { id: dva, order: 1, name: AWS Certified Developer – Associate, date: Jul 2023 }
+- { id: saa, order: 2, name: AWS Certified Solutions Architect – Associate, date: Jul 2021 }
+- { id: clf, order: 3, name: AWS Certified Cloud Practitioner, date: Mar 2021 }

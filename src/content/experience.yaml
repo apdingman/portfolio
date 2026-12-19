@@ -1,0 +1,90 @@
+- id: intentsify
+  order: 1
+  title: Director of Engineering
+  company: Intentsify (Salutary Data)
+  logo: intentsify
+  # Intentsify acquired Salutary Data, so the timeline shows both.
+  previously: { logo: salutary, until: Jan 2026 }
+  start: Jul 2024
+  end: Present
+  points:
+    - Lead daily operations across all revenue channels, managing the ingestion, transformation, packaging and delivery of diverse data products from suppliers to customers.
+    - Architect and oversee cloud-native, serverless data infrastructure on AWS S3, Glue, Athena and Lambda, improving performance, scalability and cost efficiency.
+    - Orchestrate the integration of agentic AI into core workflows, automating routine tasks and supporting operational decisions.
+    - Serve as the key technical leader with suppliers, vendors and customers, and was the primary technical contact during due diligence before Intentsify acquired Salutary Data in January 2026.
+- id: vervint-architect
+  order: 2
+  title: Cloud Consulting Architect
+  company: Vervint
+  logo: vervint
+  start: Oct 2021
+  end: Jul 2024
+  points:
+    - Architected digital products for a variety of clients on AWS and Azure, integrated with backend systems such as Dynamics 365, Salesforce, BigCommerce and Stripe.
+    - Led DevOps on a series of engagements, from advising on practices to hands-on design and delivery of CI/CD and observability systems.
+    - Earned and sustained trusted relationships with director and VP-level stakeholders in client organizations.
+    - Mentored and coached peers in technical and career development.
+- id: traeger
+  order: 3
+  title: Senior Software Engineer
+  company: Traeger Grills
+  logo: traeger
+  start: Feb 2021
+  end: Oct 2021
+  points:
+    - Acted as lead engineer and architect for all cross-functional partners with IoT needs.
+    - Hardened cloud configurations and processes ahead of the company going public in July 2021.
+    - Engineered and automated data platforms to handle 5 petabytes of IoT, marketing, product, mobile app and supply chain data.
+    - Managed multiple releases of durable consumer goods and customer-facing digital products.
+    - Designed serverless compute layers for critical IoT user experience workloads.
+- id: vervint-consultant
+  order: 4
+  title: Senior Cloud Consultant
+  company: Vervint
+  logo: vervint
+  start: Sep 2019
+  end: Feb 2021
+  points:
+    - Migrated a client's IoT platform to AWS in 3 months, from a cloud provider sunsetting its services.
+    - Drove cost optimizations across major cloud platforms that yielded a 75% cost reduction for the primary client.
+    - Created DevOps, CI/CD and infrastructure-as-code pipelines to improve development time and practices.
+    - Extended AWS IoT Jobs to manage over-the-air firmware updates for a fleet growing to over 2 million devices.
+    - Worked with AWS IoT Core, API Gateway, Lambda, ECS, Fargate, Kinesis, DynamoDB, S3 and Athena, among others.
+    - Coordinated firmware, mobile, user experience and data teams for connected products.
+- id: steelcase-architect
+  order: 5
+  title: Cloud & Infrastructure Architect
+  company: Steelcase
+  logo: steelcase
+  start: Mar 2017
+  end: Sep 2019
+  points:
+    - Designed and implemented data architectures on Microsoft Azure, including high-volume telemetry ingestion, integration and storage, to support data science and machine learning.
+    - Administered hundreds of virtual computing environments supporting critical business applications.
+    - Planned and conducted disaster recovery testing for core infrastructure.
+    - Automated server deployment, configuration and task execution with Ansible, VMware PowerCLI and Red Hat Satellite.
+- id: steelcase-basis
+  order: 6
+  title: Senior SAP Basis Administrator
+  company: Steelcase
+  logo: steelcase
+  start: Jan 2016
+  end: Feb 2017
+  points:
+    - Executed SAP kernel, support stack and enhancement pack upgrades to meet external audit requirements.
+    - Participated in S/4HANA installations and migrations supporting business initiatives.
+    - Specialized in SAP performance monitoring and tuning, improving user experience and shortening batch runtimes.
+    - Administered SAP security for thousands of users.
+- id: steelcase-sap
+  order: 7
+  title: SAP Application Engineer, Finance & Procurement
+  company: Steelcase
+  logo: steelcase
+  start: Jan 2014
+  end: Dec 2015
+  points:
+    - Developed custom SAP ABAP solutions to streamline and automate finance and procurement processes.
+    - Administered a business process workflow solution supporting A/P and A/R processing.
+    - Customized SAP ECC and SAP SRM to support tiered approval for indirect procurement.
+    - Administered SAP Master Data Management and its integration with SAP ECC and SAP SRM.
+    - Designed and developed integrations between external systems and core SAP ECC modules.
