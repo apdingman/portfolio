@@ -34,6 +34,7 @@ const profile = defineCollection({
     summary: z.string(),
     email: z.email(),
     linkedin: z.url(),
+    technologies: z.array(z.string()),
     skills: z.array(z.string()),
     education: z.object({
       degree: z.string(),
