@@ -15,7 +15,6 @@ const byOrder = (a: { data: { order: number } }, b: { data: { order: number } })
   a.data.order - b.data.order;
 const roles = (await getCollection('experience')).sort(byOrder);
 const certifications = (await getCollection('certifications')).sort(byOrder);
-const OPEN_ROLES = 4;
 const linkedinLabel = profile.linkedin.replace(/^https:\/\/(www\.)?/, '');
 ---
 <Base title={`${profile.name} | Engineering leader`} description={profile.summary}>
@@ -45,27 +44,21 @@ const linkedinLabel = profile.linkedin.replace(/^https:\/\/(www\.)?/, '');
 
       <Section id="experience" title="Experience">
         <ol class="space-y-12">
-          {roles.map(({ id, data }, i) => (
+          {roles.map(({ id, data }) => (
             <li id={id} class="scroll-mt-10">
               <h3 class="text-xl font-semibold">{data.title}</h3>
               <p class="mt-1 flex flex-wrap justify-between gap-x-6 text-muted">
                 <span>{data.company}</span>
                 <span class="tabular-nums">{data.start} – {data.end}</span>
               </p>
-              {i < OPEN_ROLES ? (
-                <ul class="mt-4 max-w-[68ch] list-disc space-y-2 pl-5 leading-relaxed marker:text-muted">
+              <details class="mt-3">
+                <summary class="w-fit cursor-pointer py-1 text-accent hover:underline">
+                  {data.end === 'Present' ? "What I'm doing" : 'What I did'}<span class="sr-only"> as {data.title}</span>
+                </summary>
+                <ul class="mt-3 max-w-[68ch] list-disc space-y-2 pl-5 leading-relaxed marker:text-muted">
                   {data.points.map((point) => <li>{point}</li>)}
                 </ul>
-              ) : (
-                <details class="mt-3">
-                  <summary class="w-fit cursor-pointer py-1 text-accent hover:underline">
-                    What I did<span class="sr-only"> as {data.title}</span>
-                  </summary>
-                  <ul class="mt-3 max-w-[68ch] list-disc space-y-2 pl-5 leading-relaxed marker:text-muted">
-                    {data.points.map((point) => <li>{point}</li>)}
-                  </ul>
-                </details>
-              )}
+              </details>
             </li>
           ))}
         </ol>
