@@ -33,13 +33,13 @@ const now = new Date();
 const thisMonth = now.getFullYear() * 12 + now.getMonth() + 1;
 
 // Oldest first. A role at a company that was acquired counts as two spans.
-const spans = [...roles].reverse().flatMap(({ id, data }) =>
+const spans = [...roles].reverse().flatMap(({ data }) =>
   data.previously
     ? [
-        { id, logo: data.previously.logo, start: data.start },
-        { id, logo: data.logo, start: data.previously.until },
+        { logo: data.previously.logo, start: data.start },
+        { logo: data.logo, start: data.previously.until },
       ]
-    : [{ id, logo: data.logo, start: data.start }],
+    : [{ logo: data.logo, start: data.start }],
 );
 
 // Each span runs until the next one starts, so the bar has no gaps.
@@ -57,6 +57,7 @@ for (const span of timed) {
   else stints.push([span]);
 }
 
+const firstMonth = toMonths(timed[0].start);
 const stretches = stints.map((stint) => {
   const latest = stint[stint.length - 1];
   const months = stint.reduce((sum, span) => sum + span.months, 0);
@@ -64,8 +65,8 @@ const stretches = stints.map((stint) => {
   return {
     stint,
     months,
+    offset: toMonths(stint[0].start) - firstMonth,
     logo,
-    href: `#${latest.id}`,
     from: stint[0].start.slice(-4),
     to: latest.end?.slice(-4) ?? 'now',
     current: !latest.end,
@@ -74,41 +75,43 @@ const stretches = stints.map((stint) => {
   };
 });
 ---
-<nav aria-label="Career timeline" class="pb-16 md:pb-20">
-  <ol class="timeline">
-    {stretches.map(({ stint, months, href, from, to, current, logo, below }) => (
-      <li style={`--months:${months}`}>
-        <a href={href} class:list={['stretch', { below, current }]}>
-          <span class="sr-only">{logo.name}, {from === to ? from : `${from} to ${to}`}</span>
-          <span
-            class="logo"
-            aria-hidden="true"
-            style={`--logo:url("${logo.image.src}");--logo-width:${logo.width}rem;aspect-ratio:${logo.image.width}/${logo.image.height}`}
-          />
-          <span class="bar" aria-hidden="true">
-            {stint.map((span) => <span style={`flex-grow:${span.months}`} />)}
-          </span>
-          <span class="years" aria-hidden="true">{from}{from !== to && <span class="to"> – {to}</span>}</span>
-        </a>
+<section aria-label="Career timeline" class="pb-16 md:pb-20">
+  <ol class="timeline" style={`--total:${totalMonths}`}>
+    {stretches.map(({ stint, months, offset, from, to, current, logo, below }) => (
+      <li style={`--months:${months};--offset:${offset}`} class:list={['stretch', { below, current }]}>
+        <span class="sr-only">{logo.name}, {from === to ? from : `${from} to ${to}`}</span>
+        <span
+          class="logo"
+          aria-hidden="true"
+          style={`--logo:url("${logo.image.src}");--logo-width:${logo.width}rem;aspect-ratio:${logo.image.width}/${logo.image.height}`}
+        />
+        <span class="bar" aria-hidden="true">
+          {stint.map((span) => <span style={`flex-grow:${span.months}`} />)}
+        </span>
+        <span class="years" aria-hidden="true">{from}{from !== to && <span class="to"> – {to}</span>}</span>
       </li>
     ))}
   </ol>
-</nav>
+</section>
 
 <style>
+  /* Phones: one row per stretch, its bar placed to scale along a shared line. */
   .timeline {
     display: grid;
-    gap: 4px;
+    gap: 1.25rem;
   }
-
-  /* Phones: the bar runs down the left edge. */
   .stretch {
     display: grid;
-    grid-template: 'bar logo' auto 'bar years' 1fr / 0.625rem 1fr;
-    column-gap: 1.25rem;
-    row-gap: 0.5rem;
-    min-height: max(5.25rem, calc(var(--months) * 2.6px));
-    border-radius: 4px;
+    grid-template: 'logo years' auto 'bar bar' 0.5rem / 1fr auto;
+    align-items: end;
+    gap: 0.625rem 1rem;
+  }
+  .stretch::before {
+    content: '';
+    grid-area: bar;
+    align-self: center;
+    height: 1px;
+    background: var(--rule);
   }
   .logo {
     grid-area: logo;
@@ -116,59 +119,61 @@ const stretches = stints.map((stint) => {
     max-width: 100%;
     background: var(--ink);
     mask: var(--logo) left center / contain no-repeat;
-    transition: background-color 150ms;
     forced-color-adjust: none;
   }
   .bar {
     grid-area: bar;
+    position: relative;
+    align-self: stretch;
     display: flex;
-    flex-direction: column;
     gap: 2px;
+    width: calc(var(--months) / var(--total) * 100%);
+    margin-left: calc(var(--offset) / var(--total) * 100%);
   }
   .bar > span {
     flex-basis: 0;
     border-radius: 2px;
     background: var(--ink);
-    transition: background-color 150ms;
+  }
+  .current .bar > span {
+    background: var(--accent);
   }
   .years {
     grid-area: years;
     color: var(--muted);
+    line-height: 1;
     font-variant-numeric: tabular-nums;
   }
-  .current .bar > span,
-  .stretch:hover .logo,
-  .stretch:hover .bar > span {
-    background: var(--accent);
-  }
 
-  /* Wider screens: the bar runs left to right, to scale. */
+  /* Wider screens: a single bar, to scale. */
   @media (min-width: 48rem) {
     .timeline {
       display: flex;
-    }
-    li {
-      flex: var(--months) 0 0;
-      min-width: 0;
+      gap: 4px;
     }
     .stretch {
+      flex: var(--months) 0 0;
+      min-width: 0;
       grid-template: 'logo' 2.5rem 'bar' 0.625rem 'years' auto 'under' 2.25rem / minmax(0, 1fr);
-      row-gap: 0.75rem;
-      min-height: 0;
+      gap: 0.75rem;
     }
-    .logo {
-      align-self: end;
+    .stretch::before {
+      content: none;
     }
     .below .logo {
       grid-area: under;
       align-self: start;
       max-width: none;
     }
-    li:last-child .below .logo {
+    .below:last-child .logo {
       justify-self: end;
     }
     .bar {
-      flex-direction: row;
+      width: auto;
+      margin-left: 0;
+    }
+    .years {
+      line-height: 1.5;
     }
     .to {
       display: none;
